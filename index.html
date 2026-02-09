@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>birthday 22!</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins&display=swap" rel="stylesheet" />
+
+<style>
+
+  body {
+    margin: 0;
+    background: url('background 2.jpeg') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.95);
+    width: 380px;
+    height: 540px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    padding: 25px;
+    box-sizing: border-box;
+    position: relative;
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  h1 {
+    font-family: cursive;
+    color: #7595cd;
+    margin-bottom: 10px;
+  }
+
+  p {
+    color: #444;
+    line-height: 1.5;
+  }
+
+  .cake-img {
+    display: block;
+    margin: 20px auto 40px;
+    width: 170px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0 25px;
+  }
+  .gallery img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s;
+    cursor: pointer;
+  }
+  .gallery img:hover {
+    transform: scale(1.1);
+  }
+
+  textarea {
+    width: 90%;
+    height: 80px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    margin-top: 10px;
+  }
+
+  .output-ucapan {
+    margin-top: 20px;
+    color: #333;
+    min-height: 100px;
+    max-height: 180px;
+    overflow-y: auto;
+    text-align: left;
+    border-top: 1px solid #ccc;
+    padding-top: 15px;
+    font-style: italic;
+  }
+
+  .output-ucapan p {
+    margin: 8px 0;
+    background: #e1e9ff;
+    padding: 8px 12px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .nav-buttons button {
+    background: #7595cd;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .nav-buttons button:hover {
+    background: #1e3c72;
+  }
+
+  #audioControls {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #375fa4(42, 82, 152, 0.8);
+    padding: 10px 15px;
+    border-radius: 30px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div id="content-area"></div>
+
+  <div class="nav-buttons">
+    <button onclick="showPage(1)">🎂</button>
+    <button onclick="showPage(2)">📸</button>
+    <button onclick="showPage(3)">✍️</button>
+  </div>
+</div>
+
+<audio id="bgAudio" loop>
+  <source src="lagu 1.mp3" type="audio/mpeg" />
+</audio>
+
+<div id="audioControls" onclick="toggleAudio()">▶️ Play Musik</div>
+
+<script>
+  const contentArea = document.getElementById('content-area');
+  const bgAudio = document.getElementById("bgAudio");
+  const audioControls = document.getElementById("audioControls");
+
+  let semuaUcapan = JSON.parse(localStorage.getItem('ucapanList')) || [];
+
+  const pages = {
+    1: `
+      <h1>happy birthday aa miaw adit embe</h1>
+      <img src="foto kue.jpeg" alt="Cake" class="cake-img"
+      <p>selamat 22 tahun!</p>
+    `,
+    2: `
+      <h1>🪩📸</h1>
+      <div class="gallery">
+        <img src="we.jpg" alt="foto1" />
+        <img src="foto 2.jpeg" alt="foto2" />
+        <img src="foto 3.jpeg" alt="foto3" />
+        <img src="foto 4.jpeg" alt="foto4" />
+      </div>
+      <p>semoga kamu always happy<br>dilancarkan segalanya, sehat selalu,<br>jangan marah-marah terus ya,<br>semoga skripsinya dilancarkan<br>saranghae 🙄🫰🏻</p>
+    `,
+    3: `
+      <h1>isi disini 💌</h1>
+      <textarea id="ucapanInput" placeholder=". . . . . . ."></textarea><br>
+      <button onclick="kirimUcapan()">send</button>
+      <div class="output-ucapan" id="hasilUcapan"></div>
+    `
+  };
+
+  showPage(1);
+
+  function showPage(num) {
+    contentArea.innerHTML = pages[num];
+    if(num === 3) updateUcapanList();
+  }
+
+  function kirimUcapan() {
+    const input = document.getElementById('ucapanInput');
+    const teks = input.value.trim();
+    if(teks) {
+      semuaUcapan.unshift(teks); 
+      input.value = '';
+      localStorage.setItem('ucapanList', JSON.stringify(semuaUcapan));
+      updateUcapanList();
+    } else {
+      alert('Ucapan tidak boleh kosong!');
+    }
+  }
+
+  function updateUcapanList() {
+    const hasil = document.getElementById('hasilUcapan');
+    if(semuaUcapan.length === 0) {
+      hasil.innerHTML = '<p>Belum ada ucapan yang dikirim.</p>';
+    } else {
+      hasil.innerHTML = semuaUcapan.map(u => `<p>💬 ${u}</p>`).join('');
+    }
+  }
+
+  function toggleAudio() {
+    if(bgAudio.paused) {
+      bgAudio.play();
+      audioControls.textContent = "⏸️ Pause Musik";
+    } else {
+      bgAudio.pause();
+      audioControls.textContent = "▶️ Play Musik";
+    }
+  }
+</script>
+
+</body>
+</html>
